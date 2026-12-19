@@ -1,0 +1,29 @@
+# One-time test (2026-12-19): does GeM answer GitHub's servers?
+# Reads ONE public page of open Patan bids, once, when started by hand. Saves nothing, no secrets.
+name: GeM one-page test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read one page of open Patan bids
+        run: |
+          set -u
+          curl -s -c jar.txt -b jar.txt -o page.html \
+            -w "Search page: HTTP %{http_code}, %{size_download} bytes\n" \
+            https://bidplus.gem.gov.in/advance-search || echo "Search page: no answer"
+          TOK=$(grep -o "csrf_bd_gem_nk'[[:space:]]*:[[:space:]]*'[0-9a-f]*" page.html | grep -o "[0-9a-f]\{16,\}" | head -1 || true)
+          if [ -z "$TOK" ]; then echo "RESULT: blocked or page changed (no token)"; exit 1; fi
+          echo "Token: found"
+          sleep 2
+          curl -s -c jar.txt -b jar.txt -X POST https://bidplus.gem.gov.in/search-bids \
+            -H 'X-Requested-With: XMLHttpRequest' \
+            --data-urlencode 'payload={"searchType":"con","state_name_con":"GUJARAT","city_name_con":"PATAN","bidEndFromCon":"","bidEndToCon":"","page":1}' \
+            --data-urlencode "csrf_bd_gem_nk=$TOK" -o res.json \
+            -w "Bid search: HTTP %{http_code}, %{size_download} bytes\n"
+          N=$(grep -o '"numFound":[0-9]*' res.json | head -1 | cut -d: -f2)
+          if [ -n "$N" ]; then echo "RESULT: works, $N open Patan bids"; else echo "RESULT: blocked or format changed"; head -c 300 res.json; exit 1; fi
