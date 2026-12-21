@@ -4,7 +4,9 @@
 import { useMemo, useState } from 'react';
 import { Search, Check, Plus, ExternalLink } from 'lucide-react';
 import { cardCls, Badge } from './ui';
-import { READ_AT as READ_AT_ISO, DISTRICTS, TOTALS, DEPTS, OPEN_ROWS, RESULT_ROWS } from './gemData';
+import * as G from './gemData';
+const { READ_AT: READ_AT_ISO, DISTRICTS, TOTALS, DEPTS, OPEN_ROWS, RESULT_ROWS } = G;
+const RESULTS_READ_AT = new Date(G.RESULTS_READ_AT || READ_AT_ISO);
 
 const READ_AT = new Date(READ_AT_ISO);
 const fmtDate = (s) => new Date(s).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' });
@@ -14,10 +16,12 @@ const rupee = (n) => (n == null || Number.isNaN(n) ? '-' : `₹${Math.round(n).t
 const lakh = (n) => (n >= 1e7 ? `₹${(n / 1e7).toFixed(2)} Cr` : `₹${(n / 1e5).toFixed(1)} L`);
 const sel = 'px-3 py-2 text-xs rounded-xl border border-stone-200 bg-white max-w-[14rem]';
 const lc = (s) => (s || '').toLowerCase();
-const ist = (mmdd) => `2026-${mmdd}${mmdd.length > 5 ? ':00' : 'T23:59:00'}+05:30`;
+// Old rows: 'MM-DDTHH:MM' (2026); rows from scripts/read-gem.mjs: 'YYYY-MM-DDTHH:MM'. Both IST.
+const ist = (t) => (t.length > 11 ? `${t}:00+05:30` : `2026-${t}${t.length > 5 ? ':00' : 'T23:59:00'}+05:30`);
+const bidNo = (n) => (String(n).startsWith('GEM/') ? n : `GEM/2026/B/${n}`);
 
 const OPEN = OPEN_ROWS.map(([n, id, c, q, s, e, d, dist]) => ({
-    n: `GEM/2026/B/${n}`, id, c, q, s: ist(s), e: ist(e), d: DEPTS[d], dist: DISTRICTS[dist],
+    n: bidNo(n), id, c, q, s: ist(s), e: ist(e), d: DEPTS[d], dist: DISTRICTS[dist],
 })).map(b => ({ ...b, cat: shortCat(b.c), left: daysLeft(b.e) })).filter(b => b.left >= 0);
 const RESULTS = RESULT_ROWS.map(([n, c, q, e, d, fin, priced]) => ({
     n: `GEM/2026/B/${n}`, c, q, e: ist(e), d, cat: shortCat(c), priced: priced || fin.length,
@@ -105,7 +109,8 @@ function Overview({ district }) {
     const l1Value = RESULTS.reduce((a, r) => a + (r.l1?.price || 0), 0);
     const byDistrict = DISTRICTS.map(d => [d, TOTALS[d]]);
     const total = district ? TOTALS[district] : DISTRICTS.reduce((a, d) => a + TOTALS[d], 0);
-    const partNote = district === 'Patan' ? '' : ' (part read)';
+    // "part read" only when fewer bids were read than GeM counted (the 19 Dec mockup data); a full read has none.
+    const partNote = OPEN_ROWS.filter(r => !district || DISTRICTS[r[7]] === district).length < total ? ' (part read)' : '';
     const days = Array.from({ length: 7 }, (_, i) => {
         const d = new Date(READ_AT.getTime() + i * 86400000);
         return [d.toLocaleDateString('en-IN', { day: '2-digit', timeZone: 'Asia/Kolkata' }), open.filter(b => b.left === i).length];
@@ -115,8 +120,8 @@ function Overview({ district }) {
         <div className="space-y-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <Stat label="Open bids" value={total} note={district || 'All 5 districts'} />
-                <Stat label="Ending in 7 days" value={week} note={partNote ? 'Mockup: part read' : ''} />
-                <Stat label="Results with prices" value={RESULTS.length} note="Patan" />
+                <Stat label="Ending in 7 days" value={week} note={partNote ? 'Part read' : ''} />
+                <Stat label="Results with prices" value={RESULTS.length} note={`Patan · read ${RESULTS_READ_AT.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' })}`} />
                 <Stat label="L1 value" value={lakh(l1Value)} note={`${sellers.size} sellers`} />
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -221,7 +226,7 @@ function Results() {
                 <SearchBox value={seller} onChange={setSeller} placeholder="Seller name" />
                 <SearchBox value={q} onChange={setQ} placeholder="Bid no., item or department" />
             </div>
-            <p className="text-xs text-stone-500"><span className="font-bold text-stone-700">{shown.length} results</span> · Patan bids with published prices</p>
+            <p className="text-xs text-stone-500"><span className="font-bold text-stone-700">{shown.length} results</span> · Patan bids with published prices · read {RESULTS_READ_AT.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}</p>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {shown.map(r => (
                     <div key={r.n} className={`${cardCls} p-4 min-w-0 flex flex-col gap-2`}>

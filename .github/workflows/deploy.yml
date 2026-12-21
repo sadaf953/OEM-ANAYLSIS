@@ -1,11 +1,13 @@
 # Builds the dashboard and publishes it on GitHub Pages at https://sadaf953.github.io/OEM-ANAYLSIS/
-# Runs on every push to main, or by hand from the Actions tab.
+# Runs on every push to main, by hand from the Actions tab, or after read-gem.yml saves new data
+# (a push made by a workflow does not start other workflows by itself).
 # One-time setup (repo owner): Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: Deploy dashboard
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call: # used by read-gem.yml after it saves new data
 permissions:
   contents: read
   pages: write
@@ -18,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # the newest data, also when read-gem.yml calls this
       - uses: actions/setup-node@v4
         with:
           node-version: 20
