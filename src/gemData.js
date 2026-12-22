@@ -816,3 +816,27 @@ export const RESULT_ROWS = [
     ['8176091', 'Manpower Outsourcing Services - Skilled', 2, '11-02', 'Forests and Environment Department Gujarat', [['Shree Enterprise', 473641, 'L1'], ['R.V. Enterprise', 473641, 'L1'], ['HR Enterprise', 473641, 'L1']], 5],
     ['8183023', 'Sodium Hypochlorite (Industrial Grade)', 51800, '11-02', 'Urban Development and Urban Housing Department Gujarat', [['Mahalaxmi Chemicals', 1295000, 'L1']]],
 ];
+
+// GeM's own item category of each result (public bid search, read 2026-12-23); repeated names kept once.
+export const RESULT_CATS = {
+    "8332653": "Event or Seminar or Workshop or Exhibition or Expo Management Service - National; Theme Based Events; Venue Development; above 300; Buyer premise",
+    "8328461": "Volleyball Net (V2) Conforming to IS 3345, Shuttlecocks (V2) Conforming to IS 415, Volleyball (V3) Conforming to IS 417, Tennis ball (V2), Badminton Racket (V2), Cricket Bat (V2) Conforming to IS 828",
+    "8328080": "Judo Mat (V2)",
+    "8298113": "Toner Cartridges / Ink Cartridges / Consumables for Printers",
+    "8302344": "Cleaning, Sanitation and Disinfection Service - Outcome Based - Office/Commercial/Institutions/Residential; General Cleaning (Sweeping, Mopping, dusting); Indoor, Cleaning, Sanitation and Disinfection Service - Outcome Based - Office/Commercial/Institutions/Residential; General Cleaning (Sweeping, Mopping, dusting); Outdoor",
+    "8323599": "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3)",
+    "8318890": "Monthly Basis Cab & Taxi Hiring Services - Hatchback; 2500 km x 320 hours; Outstation 24*7",
+    "8289730": "Reverse Osmosis based Water Treatment System above 50 LPH Capacity (V2)",
+    "8242962": "Lathe Machine as per IS 6893:1988",
+    "8226794": "Ajwain, Semaiya, Tea, Maggi, Pasta, Jeera Agmark, Achaar Mix, Garam Masala Powder, Biryani Masala, Maggi Magic Masala, Sambhar Masala Powder, Chicken Masala Powder, Egg Curry Masala Powder, Chhole Masala, Shahi Paneer Masala, Hing, Mustard Oil, Refined Oil, Salt, Soyabadi, Biscuits Patanjali MILK, Biscuits Britannia GOOD-DAY, Biscuits Patanjali AAROGYA Multigrain, Biscuits Britannia BOURBON, Biscuits Patanjali Nariyal, Match Box Pkt of 10 Match Box, Papad, Atta, HMT Rice, Rahar Arahar Dal, Urad Dal Dhuli, Masoor Dal, Kabuli Chana, Safed Matar Dry white Peas Dry, Rajama, Mustard Seed, Besan Bhagwati, Groundnut Seed Phalli Dana, Sujee - Packaged, Sugar, Gud - Jaggery, Poha - Fortune Packaged, Red Chilly - Whole, Elaichi Small - Green, Kali Mirch - Whole, Tej Patta, BHUNA CHANA FOOTA CHANA SABUT, Lawang, Soda Fooding, Methi Dana, Saunf, Kaju Sabut - Packaged, Kismiss Packaged, Badam Packaged, Daliya Packaged, Dhaniya Khada, Mudhi Murmura, Vinigar In 01 Liter, Kasoori Methi, Chilly Powder, Haldi Powder, Dhaniya Powder, Frozen Matar, Toast 250 gm pack, Namkeen",
+    "8127868": "Ajwain, Semaiya, Tea, Maggi, Pasta, Jeera Agmark, Achaar Mix, Amchur Powder, Garam Masala Powder, Sambhar Masala Powder, Chicken Masala Powder, Egg Curry Masala Powder, Chhole Masala, Shahi Paneer Masala, Mustard Oil, Refined Oil, Ghee, Salt, Soyabadi, Biscuits Patanjali MILK, Biscuits Britannia GOODDAY, Biscuits Patanjali AAROGYA Multigrain, Biscuits Britannia BOURBON, DREAM LITE BISCUITS, GOOGLY BISC FARM, Match Box Pkt of 10 Match Box, Papad, Atta, Rice Non Stone Mill Boiling Coarse Old, HMT Rice, Rahar Dal, Chana Dal Clean Non Stone, Urad Dal Dhuli, Moong Dal Sabut Non Stone, Mung Dal Dhulee, Masoor Dal, Urad DalKali daal Sabut, Kabuli Chana, Desi Chana, Safed Matar Dry white Peas Dry, Rajama, Mustard Seed, Besan Bhagwati, Groundnut Seed Phalli Dana, Sujee Packaged, Sugar, Gud Jaggery, Poha Fortune Packaged, Red Chilly Whole, Elaichi Small Green, BHUNA CHANA FOOTA CHANA SABUT, Soda Fooding, Kaju Sabut Packaged, Nariyal powder, Kismiss Packaged, Badam Packaged, Makhana Packaged, Barbati Beej Jununga, Sabudana, Daliya Packaged, Mudhi Murmura",
+    "8244477": "Canteen Service - Best Price  on Fixed Menu Rate Model - Vegetarian; Breakfast, Lunch, Dinner; Inside Building Premises (exclusive for employees/ patients/ in house personnel)",
+    "8244394": "Canteen Service - Best Price  on Fixed Menu Rate Model - Vegetarian; Breakfast, Lunch, Dinner; Inside Building Premises (exclusive for employees/ patients/ in house personnel)",
+    "8244237": "Canteen Service - Best Price  on Fixed Menu Rate Model - Vegetarian; Breakfast, Lunch, Dinner; Inside Building Premises (exclusive for employees/ patients/ in house personnel)",
+    "8201097": "Reverse Osmosis based Water Treatment System above 50 LPH Capacity (V2), Drinking Water Coolers (V4) ISI Marked To IS 1475",
+    "8221879": "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3)",
+    "8202083": "Reverse Osmosis based Water Treatment System above 50 LPH Capacity (V2)",
+    "8201646": "Reverse Osmosis based Water Treatment System above 50 LPH Capacity (V2)",
+    "8176091": "Manpower Outsourcing Services - Minimum wage - Skilled; High School; Others",
+    "8183023": "Sodium Hypochlorite (Industrial Grade) - ONGC",
+};

@@ -10,6 +10,7 @@ const RESULTS_READ_AT = new Date(G.RESULTS_READ_AT || READ_AT_ISO);
 
 const READ_AT = new Date(READ_AT_ISO);
 const fmtDate = (s) => new Date(s).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' });
+const fmtTime = (s) => new Date(s).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
 const daysLeft = (end) => Math.floor((new Date(end) - READ_AT) / 86400000);
 const shortCat = (c) => (c || '').split(/ - |,|;| \(| as per| Complying/i)[0].trim().slice(0, 48) || '-';
 const rupee = (n) => (n == null || Number.isNaN(n) ? '-' : `₹${Math.round(n).toLocaleString('en-IN')}`);
@@ -24,7 +25,7 @@ const OPEN = OPEN_ROWS.map(([n, id, c, q, s, e, d, dist]) => ({
     n: bidNo(n), id, c, q, s: ist(s), e: ist(e), d: DEPTS[d], dist: DISTRICTS[dist],
 })).map(b => ({ ...b, cat: shortCat(b.c), left: daysLeft(b.e) })).filter(b => b.left >= 0);
 const RESULTS = RESULT_ROWS.map(([n, c, q, e, d, fin, priced]) => ({
-    n: `GEM/2026/B/${n}`, c, q, e: ist(e), d, cat: shortCat(c), priced: priced || fin.length,
+    n: `GEM/2026/B/${n}`, c, q, e: ist(e), d, cat: shortCat(c), full: G.RESULT_CATS?.[n] || c, priced: priced || fin.length,
     fin: fin.map(([seller, price, rank]) => ({ seller, price, rank })),
 })).map(r => ({ ...r, l1: r.fin[0] }));
 
@@ -90,7 +91,22 @@ function DaysLeft({ end }) {
     if (ms < 0) return <Badge className="bg-stone-100 text-stone-500">Closed</Badge>;
     const left = Math.floor(ms / 86400000);
     const cls = left <= 2 ? 'bg-orange-50 text-orange-700' : 'bg-stone-100 text-stone-600';
-    return <Badge className={cls}>{left === 0 ? 'Ends today' : `${left} day${left === 1 ? '' : 's'} left`}</Badge>;
+    // Last 24 hours: hours and minutes ("Ends today" was wrong for a bid ending tomorrow morning).
+    const min = Math.floor(ms / 60000), h = Math.floor(min / 60);
+    return <Badge className={cls}>{left === 0 ? (h ? `${h} h ${min % 60} min left` : `${min} min left`) : `${left} day${left === 1 ? '' : 's'} left`}</Badge>;
+}
+
+// GeM's item category; long lists open with a tap.
+function ItemCategory({ text }) {
+    const [all, setAll] = useState(false);
+    const long = text.length > 130;
+    return (
+        <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-stone-400">Item category</p>
+            <p className="font-bold text-stone-800 leading-snug break-words">{long && !all ? `${text.slice(0, 110)}…` : text}</p>
+            {long && <button type="button" onClick={() => setAll(a => !a)} className="mt-0.5 text-xs font-semibold text-amber-700 cursor-pointer">{all ? 'Show less' : 'Show all'}</button>}
+        </div>
+    );
 }
 
 function SearchBox({ value, onChange, placeholder }) {
@@ -190,7 +206,7 @@ function OpenBids({ district }) {
                             <span>{b.dist}</span>
                             <span>Qty <b className="text-stone-700">{Number(b.q).toLocaleString('en-IN')}</b></span>
                             <span>Start <b className="text-stone-700">{fmtDate(b.s)}</b></span>
-                            <span>End <b className="text-stone-700">{fmtDate(b.e)}</b></span>
+                            <span>End <b className="text-stone-700">{fmtDate(b.e)}, {fmtTime(b.e)}</b></span>
                         </div>
                         <div className="pt-1">
                             {added[b.n]
@@ -214,7 +230,7 @@ function Results() {
     const shown = RESULTS
         .filter(r => !cat || r.cat === cat)
         .filter(r => !seller || r.fin.some(f => lc(f.seller).includes(lc(seller))))
-        .filter(r => !q || lc(`${r.n} ${r.c} ${r.d}`).includes(lc(q)))
+        .filter(r => !q || lc(`${r.n} ${r.c} ${r.full} ${r.d}`).includes(lc(q)))
         .sort((a, b) => b.e.localeCompare(a.e));
     return (
         <div className="space-y-4">
@@ -234,7 +250,7 @@ function Results() {
                             <span className="text-xs text-stone-500 truncate">{r.n}</span>
                             <span className="text-xs text-stone-500 whitespace-nowrap">Ended {fmtDate(r.e)}</span>
                         </div>
-                        <p className="font-bold text-stone-800 leading-snug break-words">{r.c.length > 100 ? `${r.c.slice(0, 100)}…` : r.c}</p>
+                        <ItemCategory text={r.full} />
                         <p className="text-sm text-stone-600">{r.d}{r.q ? ` · Qty ${Number(r.q).toLocaleString('en-IN')}` : ''}</p>
                         <div className="rounded-xl border border-stone-100 divide-y divide-stone-100">
                             {r.fin.slice(0, 3).map(f => (
