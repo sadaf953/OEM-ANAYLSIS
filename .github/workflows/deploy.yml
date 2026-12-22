@@ -40,5 +40,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # While Settings → Pages → Source is "Deploy from a branch", GitHub also publishes the raw source on
+      # every push. If that lands last the site is blank (2026-12-23), so wait and publish after it.
+      # Remove this step once Source is "GitHub Actions".
+      - if: github.event_name == 'push'
+        run: sleep 60
       - id: deployment
         uses: actions/deploy-pages@v4
