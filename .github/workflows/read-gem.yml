@@ -1,37 +1,44 @@
-# Reads open GeM bids (5 districts) and republishes the page.
-# 07:00, 10:00, 13:00, 16:00, 19:00, 22:00 IST (GitHub may start a few minutes late), or by hand:
-# Actions tab → "Read GeM" → Run workflow. If GeM blocks or changes, nothing is saved and the run fails.
 name: Read GeM
 on:
   schedule:
-    - cron: '30 1-16/3 * * *'
+    - cron: '30 1,10 * * *'
   workflow_dispatch:
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 concurrency:
   group: read-gem
   cancel-in-progress: false
 jobs:
   read:
+    if: vars.GEM_ENABLED == 'yes' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Read GeM
-        run: node scripts/read-gem.mjs
-      - name: Save the new data
-        run: |
-          git config user.name "gem-reader"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/gemData.js public/latest.json
-          git diff --cached --quiet && { echo "No change"; exit 0; }
-          git commit -q -m "GeM data $(date -u -d '+5 hours 30 minutes' '+%Y-%m-%d %H:%M') IST"
-          git push -q
-  publish:
-    needs: read
-    uses: ./.github/workflows/deploy.yml
+          node-version: 22
+      - run: node scripts/read-gem.mjs
+      - run: node scripts/publish.mjs
+        env:
+          OEM_URL: https://sovhjatbbgfqvsqinvmk.supabase.co
+          OEM_KEY: ${{ secrets.OEM_KEY }}
+          FEED_SECRET: ${{ secrets.FEED_SECRET }}
+  results:
+    if: vars.RESULTS_ENABLED == 'yes' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/results.mjs
+        env:
+          RESULTS_URL: ${{ secrets.RESULTS_URL }}
+          OEM_KEY: ${{ secrets.OEM_KEY }}
+          FEED_SECRET: ${{ secrets.FEED_SECRET }}

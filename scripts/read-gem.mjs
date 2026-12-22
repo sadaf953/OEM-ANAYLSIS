@@ -44,6 +44,7 @@ async function reqOnce(path, body) {
     const text = out.slice(0, cut);
     // GeM answers 404 {"message":"No data found"} for a search with 0 bids (e.g. a spelling with none today).
     if (status === 404 && /No data found/.test(text)) return text;
+    if (/captcha|access denied/i.test(text) && !text.trim().startsWith('{')) throw Error('Access challenge. Collection stopped.')
     if (status !== 200) throw new Error(`${path}: HTTP ${status || 'no answer'}`);
     return text;
 }
@@ -65,7 +66,7 @@ async function main() {
         for (let tryNo = 1; ; tryNo++) {
             try { return await req('/search-bids', body()); }
             catch (e) {
-                if (tryNo >= 3) throw e;
+                if (tryNo >= 3 || !/HTTP 5/.test(e.message)) throw e;
                 console.log(`  ${e.message}; new session, trying again`);
                 await sleep(15000 * tryNo);
                 await newSession();
@@ -88,9 +89,10 @@ async function main() {
                 if (!r || !Array.isArray(r.docs)) throw new Error(`Unexpected answer for ${city} page ${p}`);
                 for (const d of r.docs) {
                     const id = Number(one(d.b_id) ?? d.id);
-                    if (!id || seen.has(id)) continue;
+                    if (!id || !one(d.b_bid_number) || !Number.isFinite(Date.parse(one(d.final_end_date_sort)))) throw Error('Incomplete bid record')
+                    if (seen.has(id)) continue;
                     seen.add(id);
-                    rows.push([one(d.b_bid_number) || '', id, String(one(d.b_category_name) || '').slice(0, 160),
+                    rows.push([one(d.b_bid_number) || '', id, String(one(d.b_category_name) || ''),
                         Number(one(d.b_total_quantity)) || null, istIso(one(d.final_start_date_sort)), istIso(one(d.final_end_date_sort)),
                         deptIx(one(d.ba_official_details_deptName)), di]);
                 }
@@ -98,6 +100,7 @@ async function main() {
             }
         }
         totals[district] = rows.length - before;
+        if (!totals[district]) throw Error('Empty district requires verification: '+district)
         console.log(`${district}: ${totals[district]} open bids`);
     }
     if (!rows.length) throw new Error('0 bids in all 5 districts: not saving (GeM may have changed)');
@@ -128,4 +131,4 @@ ${results}`;
     console.log(`Saved ${rows.length} open bids, read ${now}, ${pages} pages`);
 }
 
-main().catch(e => { console.error('NOT saved:', e.message); process.exit(1); });
+main().finally(()=>rmSync(JAR,{force:true})).catch(e => { console.error('NOT saved:', e.message); process.exit(1); });
