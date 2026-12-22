@@ -30,6 +30,12 @@ jobs:
       - run: npm run build
         env:
           PAGES_BASE: /OEM-ANAYLSIS/
+      # OFFLINE since 2026-12-23 (Mahvish: unpublish). Publishes only a "not available" page, no code or data.
+      # To bring the dashboard back: delete this step and push.
+      - name: Offline page
+        run: |
+          rm -rf dist && mkdir dist
+          echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Not available</title></head><body style="font-family:sans-serif;padding:2rem">This page is not available.</body></html>' > dist/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -43,7 +49,6 @@ jobs:
       # While Settings → Pages → Source is "Deploy from a branch", GitHub also publishes the raw source on
       # every push. If that lands last the site is blank (2026-12-23), so wait and publish after it.
       # Remove this step once Source is "GitHub Actions".
-      - if: github.event_name == 'push'
-        run: sleep 60
+      - run: sleep 60
       - id: deployment
         uses: actions/deploy-pages@v4
